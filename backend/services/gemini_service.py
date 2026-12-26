@@ -11,7 +11,7 @@ OPENROUTER_API_KEY = _raw_key.strip().strip("'\"").strip()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
-MODEL = "arcee-ai/trinity-large-preview:free"
+MODEL = "openrouter/free"
 
 
 def _chat(messages: list) -> str:
@@ -38,13 +38,11 @@ def _chat(messages: list) -> str:
 
 
 def _parse_json(text: str) -> dict:
-    """Strip markdown fences and parse JSON."""
-    text = text.strip()
-    if text.startswith("```"):
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text.strip())
+    """Parse the JSON object in a reply, ignoring fences or extra text."""
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end < start:
+        raise ValueError("The AI did not return JSON. Please try again.")
+    return json.loads(text[start:end + 1])
 
 
 def generate_brand_names(niche: str, tone: str, audience: str) -> dict:

@@ -117,6 +117,6 @@ curl -X POST http://localhost:8000/api/content \
 - **Backend**: FastAPI + Uvicorn (Python)
 - **Frontend**: Vanilla HTML/CSS/JS (single file SPA)
 - **AI Models**:
-  - Google `arcee-ai/trinity-large-preview:free` via OpenRouter — text generation
+  - Google `openrouter/free` via OpenRouter — text generation
   - FLUX.1-schnell, with Stable Diffusion XL and 1.5 as fallbacks, via Hugging Face
   - IBM Watson NLU — sentiment & emotion analysis
