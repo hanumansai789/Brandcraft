@@ -7,6 +7,10 @@ IBM_API_KEY = os.getenv("IBM_API_KEY")
 IBM_URL = os.getenv("IBM_URL")
 
 
+class SentimentUnavailable(Exception):
+    pass
+
+
 def analyze_sentiment(text: str) -> dict:
     """Analyze sentiment and emotion using IBM Watson NLU."""
     try:
@@ -54,10 +58,9 @@ def analyze_sentiment(text: str) -> dict:
             "brand_insights": brand_insights,
         }
 
-    except ImportError:
-        return _fallback_sentiment(text)
     except Exception as e:
-        return _fallback_sentiment(text)
+        print(f"[Sentiment] IBM Watson failed: {e}")
+        raise SentimentUnavailable("Sentiment analysis is unavailable. Check the IBM Watson configuration and try again.") from e
 
 
 def _generate_brand_insights(sentiment: dict, emotion: dict, dominant_emotion: str) -> list:
@@ -88,30 +91,3 @@ def _generate_brand_insights(sentiment: dict, emotion: dict, dominant_emotion: s
             insights.append("🤝 Trust-forward tone — ideal for financial, health, or professional services.")
 
     return insights
-
-
-def _fallback_sentiment(text: str) -> dict:
-    """Simple keyword-based fallback if IBM Watson is unavailable."""
-    positive_words = ["great", "amazing", "innovative", "love", "best", "excellent", "powerful", "inspiring", "beautiful", "simple", "easy", "fast"]
-    negative_words = ["bad", "poor", "terrible", "hard", "difficult", "slow", "complex", "expensive", "limited"]
-    
-    text_lower = text.lower()
-    pos_count = sum(1 for w in positive_words if w in text_lower)
-    neg_count = sum(1 for w in negative_words if w in text_lower)
-    
-    if pos_count > neg_count:
-        label, score = "positive", round(0.3 + (pos_count * 0.1), 2)
-    elif neg_count > pos_count:
-        label, score = "negative", round(-0.3 - (neg_count * 0.1), 2)
-    else:
-        label, score = "neutral", 0.0
-
-    return {
-        "success": True,
-        "sentiment": {"label": label, "score": min(score, 1.0)},
-        "emotions": {"joy": 0.4, "sadness": 0.1, "anger": 0.0, "fear": 0.1, "disgust": 0.0},
-        "dominant_emotion": "joy",
-        "keywords": [],
-        "brand_insights": ["ℹ️ IBM Watson unavailable. Using basic analysis. Add IBM credentials for deep insights."],
-        "fallback": True
-    }

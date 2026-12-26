@@ -1,6 +1,6 @@
 # ✦ BrandCraft — Generative AI-Powered Branding Automation System
 
-A full-stack AI branding platform that automates brand name generation, logo creation, content writing, sentiment analysis, and brand consulting — powered by Gemini, Stable Diffusion, and IBM Watson.
+A full-stack AI branding platform that automates brand name generation, logo creation, content writing, sentiment analysis, and brand consulting — powered by OpenRouter, Hugging Face image models, and IBM Watson.
 
 ---
 
@@ -16,8 +16,11 @@ pip install -r requirements.txt
 ### 2. Configure API Keys
 
 ```bash
-cp .env.example .env
-# Edit .env with your keys (see below)
+# Create a .env file in the project folder with:
+# OPENROUTER_API_KEY=your_key
+# HF_TOKEN=your_token
+# IBM_API_KEY=your_key
+# IBM_URL=your_service_url
 ```
 
 ### 3. Run the App
@@ -33,10 +36,10 @@ Open: **http://localhost:8000**
 
 ## 🔑 Getting API Keys
 
-### Gemini API (Required — Free)
-1. Go to https://aistudio.google.com/app/apikey
-2. Click "Create API Key"
-3. Copy into `GEMINI_API_KEY`
+### OpenRouter API (required for text generation)
+1. Go to https://openrouter.ai/keys
+2. Create an API key
+3. Copy into `OPENROUTER_API_KEY`
 
 ### Hugging Face Token (Required for Logo — Free)
 1. Create account at https://huggingface.co
@@ -44,13 +47,13 @@ Open: **http://localhost:8000**
 3. Create a token with **Read** permissions
 4. Copy into `HF_TOKEN`
 
-### IBM Watson NLU (Optional — Free Tier)
+### IBM Watson NLU (Required for Sentiment Analysis)
 1. Go to https://cloud.ibm.com/catalog/services/natural-language-understanding
 2. Create a **Lite** (free) instance
 3. Go to Manage > Credentials
 4. Copy API key → `IBM_API_KEY`
 5. Copy the URL → `IBM_URL`
-> If IBM keys are not set, the app falls back to basic keyword-based sentiment analysis automatically.
+> If IBM Watson is not configured or fails, sentiment analysis shows an "unavailable" error. Other features still work.
 
 ---
 
@@ -67,13 +70,12 @@ brandcraft/
 │   │   ├── sentiment.py         # POST /api/sentiment
 │   │   └── assistant.py         # POST /api/assistant
 │   └── services/
-│       ├── gemini_service.py    # Gemini AI integration
-│       ├── diffusion_service.py # Hugging Face SD integration
+│       ├── gemini_service.py    # OpenRouter integration
+│       ├── diffusion_service.py # Hugging Face image generation
 │       └── ibm_service.py       # IBM Watson NLU integration
 ├── frontend/
 │   └── index.html               # Complete SPA (HTML + CSS + JS)
 ├── requirements.txt
-├── .env.example
 └── README.md
 ```
 
@@ -83,11 +85,11 @@ brandcraft/
 
 | Feature | Endpoint | Powered By |
 |---|---|---|
-| Brand Name Generator | `POST /api/brand-name` | Gemini 1.5 Flash |
-| Logo Generator | `POST /api/logo` | Stable Diffusion XL |
-| Content Automation | `POST /api/content` | Gemini 1.5 Flash |
+| Brand Name Generator | `POST /api/brand-name` | OpenRouter LLM |
+| Logo Generator | `POST /api/logo` | FLUX.1 / Stable Diffusion |
+| Content Automation | `POST /api/content` | OpenRouter LLM |
 | Sentiment Analysis | `POST /api/sentiment` | IBM Watson NLU |
-| Brand Assistant | `POST /api/assistant` | Gemini 1.5 Flash |
+| Brand Assistant | `POST /api/assistant` | OpenRouter LLM |
 
 ---
 
@@ -115,6 +117,6 @@ curl -X POST http://localhost:8000/api/content \
 - **Backend**: FastAPI + Uvicorn (Python)
 - **Frontend**: Vanilla HTML/CSS/JS (single file SPA)
 - **AI Models**:
-  - Google Gemini 1.5 Flash — text generation
-  - Stable Diffusion XL — image generation via HuggingFace API
+  - Google `arcee-ai/trinity-large-preview:free` via OpenRouter — text generation
+  - FLUX.1-schnell, with Stable Diffusion XL and 1.5 as fallbacks, via Hugging Face
   - IBM Watson NLU — sentiment & emotion analysis

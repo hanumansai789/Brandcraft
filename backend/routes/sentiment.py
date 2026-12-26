@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.ibm_service import analyze_sentiment
+from services.ibm_service import analyze_sentiment, SentimentUnavailable
 
 router = APIRouter()
 
@@ -18,5 +18,7 @@ async def get_sentiment(request: SentimentRequest):
     try:
         result = analyze_sentiment(request.text)
         return result
+    except SentimentUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Sentiment analysis failed: {str(e)}")
